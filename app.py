@@ -107,10 +107,13 @@ def generate_travel_plan(destination, duration, interests, budget):
     
     ÖNEMLİ ZAMAN KURALLARI:
     - Her aktiviteye göre harcanacak süreleri tahmin edip ona göre belirli bir zaman aralığı ver
-    - Gün içinde 5-7 farklı yer/aktivite olsun
+    - Gün içinde 6-8 farklı yer/aktivite olsun
     - Yemek molaları 30-60 dakika olsun
     - Gün boyunca kompakt ve hızlı tempolu bir program yap
     - Büyük müzeler için bile maksimum 2.5 saat ayır
+    - Günlük programlar sabah 09:00'da başlayıp akşam 21:00-22:00 arasında bitsin
+    - Akşam saatlerini de planla: aperitif, akşam yemeği, gece hayatı vb.
+    - Eğer kullanıcı "Gece Hayatı" seçtiyse mutlaka gece aktiviteleri ekle lokasyona göre
     
     JSON yapısı şu şekilde olmalı:
     {{
@@ -134,7 +137,7 @@ def generate_travel_plan(destination, duration, interests, budget):
     Kullanıcı Bilgileri: {destination}, {duration} gün, {', '.join(interests)}, {budget} bütçe.
     
     Lütfen yukarıdaki JSON formatında, yerel bir rehber gibi detaylı ve pratik bilgiler içeren bir plan oluştur.
-    Her gün için 5-7 aktivite olsun ve saatler kompakt olsun.
+    Her gün için 6-8 aktivite olsun, günler 21:00-22:00'a kadar devam etsin ve akşam saatleri de planla.
     """
     try:
         with st.spinner("Seyahat planınız yapay zeka tarafından oluşturuluyor... Bu işlem biraz zaman alabilir."):
