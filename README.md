@@ -9,6 +9,8 @@ planı kendi haline getirebilir.
 
 ## ✨ Özellikler
 
+- **Çoklu dil desteği:** Türkçe, İngilizce, Almanca ve İtalyanca arayüz ve plan çıktısı (`TR / EN / DE / IT`).
+- **Konaklama merkezli rota optimizasyonu:** Opsiyonel konaklama konumu (ad, adres veya enlem/boylam) girildiğinde zaman dilimlerini koruyarak en kısa günlük rota sıralaması (`optimizer.py`).
 - **Çoklu LLM desteği:** Varsayılan Groq (`openai/gpt-oss-120b`), alternatif olarak Gemini ve OpenAI uyumlu endpoint.
 - **Parçalı plan üretimi:** Uzun geziler otomatik parçalara bölünür; eksik günler tamamlanır.
 - **Kişiselleştirme:** 15 ilgi alanı, tempo, bütçe ve seyahat grubu seçenekleri.
@@ -134,6 +136,9 @@ ortam değişkeni kullanılabilir).
 
 ```text
 app.py               # Streamlit uygulaması, plan üretimi, harita ve export/import
+i18n.py              # Çoklu dil sözlükleri ve etiket çeviricileri (tr, en, de, it)
+optimizer.py         # Konaklama merkezli hafif Python rota optimize edici
+tests/               # Birim ve Streamlit AppTest testleri
 requirements.txt     # Python bağımlılıkları
 Procfile             # Render/Railway başlatma komutu
 .env.example         # Ortam değişkenleri şablonu
