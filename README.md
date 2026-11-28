@@ -20,7 +20,7 @@ planı kendi haline getirebilir.
 
 ## 🛠️ Teknolojiler
 
-- Python 3.11+
+- Python 3.11 (önerilen; Streamlit Cloud'da Advanced settings'ten seçin)
 - Streamlit, Folium, streamlit-folium
 - Groq / Google Gemini / OpenAI uyumlu API
 - OpenStreetMap, CARTO, Esri ve OpenTopoMap karoları
@@ -87,7 +87,17 @@ gibi bir mimariye taşınması gerekir.
 1. Repoyu GitHub'a gönderin.
 2. [share.streamlit.io](https://share.streamlit.io) üzerinden **New app** seçin.
 3. Repo: `osnn96/Trivia-App`, branch: `main`, main file: `app.py`.
-4. **Advanced settings → Secrets** alanına aşağıdakine benzer TOML ekleyin:
+4. **Advanced settings → Python version** alanından **3.11** seçin.
+
+   > **Önemli:** Streamlit Cloud varsayılan olarak daha yeni bir Python
+   > kullanabilir. Python 3.14 gibi sürümlerde `numpy`, `grpcio` ve
+   > `MarkupSafe` için hazır wheel bulunmadığından pip kaynaktan derlemeye
+   > çalışır ve kurulum başarısız olur. Streamlit Cloud `runtime.txt` dosyasını
+   > dikkate almaz; sürümü mutlaka Advanced settings'ten seçin. Python sürümü
+   > deploy sonrası değiştirilemediği için uygulamayı silip 3.11 seçerek yeniden
+   > deploy etmeniz gerekebilir.
+
+5. **Advanced settings → Secrets** alanına aşağıdakine benzer TOML ekleyin:
 
    ```toml
    LLM_PROVIDER = "groq"
@@ -99,7 +109,7 @@ gibi bir mimariye taşınması gerekir.
    CARTO_API_KEY = "BURAYA_CARTO_ANAHTARI"
    ```
 
-5. **Deploy** butonuna basın.
+6. **Deploy** butonuna basın.
 
 Uygulama hem ortam değişkenlerini hem de Streamlit `st.secrets` değerlerini okur.
 
@@ -116,6 +126,9 @@ web: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.
   ortam değişkenlerini ekle.
 - **Railway:** Repoyu bağla, `Procfile` otomatik algılanır; ortam değişkenlerini
   ekleyip deploy et.
+
+Her iki platformda da Python **3.11** seçin (Render'da `PYTHON_VERSION=3.11.9`
+ortam değişkeni kullanılabilir).
 
 ## 📁 Proje Yapısı
 
