@@ -3,6 +3,7 @@
 
 # Hassas Bilgiler
 .env
+.streamlit/secrets.toml
 
 # Python Cache
 __pycache__/
