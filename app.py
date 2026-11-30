@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape as xml_escape
 from dotenv import load_dotenv
 from geopy.geocoders import Nominatim
 from streamlit_folium import st_folium
-from optimizer import optimize_plan_routes, parse_lat_lon_text
+from optimizer import haversine_km, optimize_plan_routes, parse_lat_lon_text
 from i18n import (
     BUDGET_OPTIONS,
     LANGUAGES,
@@ -459,6 +459,50 @@ def get_coordinates(place_name, city):
                 _network_cooldown_until = time.time() + 60
                 return None, None, "error"
     return None, None, "not_found"
+
+
+@st.cache_data(show_spinner=False, ttl=60 * 60 * 24)
+def _city_center_coordinates(city_name, language):
+    for lang in dict.fromkeys((language, "en")):
+        coords, _error = _geocode_with_retry(city_name, lang)
+        if coords:
+            return coords
+    return None
+
+
+def audit_activity_coordinates(plan_data, city_name, max_city_distance_km=2.0):
+    """Verify AI-provided coordinates and replace clearly implausible ones with geocoder results."""
+    city_center = _city_center_coordinates(city_name, get_language())
+    corrected = 0
+
+    for day in plan_data.get("plan", []):
+        for activity in day.get("aktiviteler", []):
+            if not activity.get("secili", True):
+                continue
+            place = str(activity.get("yer") or "").strip()
+            if not place:
+                continue
+
+            current = valid_coordinates(activity.get("lat"), activity.get("lon"))
+            needs_lookup = current is None
+            if current and city_center:
+                needs_lookup = haversine_km(
+                    current[0], current[1], city_center[0], city_center[1]
+                ) > max_city_distance_km
+            if not needs_lookup:
+                continue
+
+            lat, lon, status = get_coordinates(place, city_name)
+            if status != "ok" or lat is None or lon is None:
+                continue
+            if current and haversine_km(current[0], current[1], lat, lon) < 0.25:
+                continue
+
+            activity["lat"] = lat
+            activity["lon"] = lon
+            corrected += 1
+
+    return corrected
 
 
 def resolve_accommodation(query, city_name):
@@ -963,6 +1007,11 @@ def main():
             if load_error:
                 st.error(load_error)
             else:
+                with st.spinner(t("coordinates_checking")):
+                    audit_activity_coordinates(
+                        loaded_plan,
+                        loaded_plan.get("sehir", ""),
+                    )
                 st.session_state.plan_data = loaded_plan
                 st.session_state.plan_inputs = loaded_inputs
                 st.session_state.pop("accommodation_warning", None)
@@ -1042,11 +1091,12 @@ def main():
                 if plan_json_text:
                     try:
                         generated_plan = parse_plan_json(plan_json_text)
+                        with st.spinner(t("coordinates_checking")):
+                            audit_activity_coordinates(generated_plan, destination)
                         clean_acc = accommodation_input.strip()
                         if clean_acc:
                             acc_data, acc_warning = resolve_accommodation(clean_acc, destination)
                             if acc_data:
-                                populate_missing_coordinates(generated_plan, destination)
                                 generated_plan["konaklama"] = acc_data
                                 st.session_state.last_optimize_result = optimize_plan_routes(
                                     generated_plan,
@@ -1184,7 +1234,8 @@ def main():
 
                 if target_acc:
                     target_acc["donus"] = bool(acc_round_trip)
-                    populate_missing_coordinates(plan_data, city_name)
+                    with st.spinner(t("coordinates_checking")):
+                        audit_activity_coordinates(plan_data, city_name)
                     plan_data["konaklama"] = target_acc
                     st.session_state.last_optimize_result = optimize_plan_routes(
                         plan_data,

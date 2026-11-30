@@ -383,6 +383,72 @@ class TestOptimizer(unittest.TestCase):
         self.assertIsNone(acc)
         self.assertIn("Hotel Roma", warn)
 
+    def test_audit_replaces_far_ai_coordinate_and_fills_missing(self):
+        plan = {
+            "sehir": "München",
+            "gun_sayisi": 1,
+            "plan": [
+                {
+                    "gun": 1,
+                    "tema": "Museen",
+                    "aktiviteler": [
+                        {
+                            "zaman": "09:00-11:00",
+                            "yer": "Deutsches Museum",
+                            "kategori": "Müzeler",
+                            "lat": 48.24,
+                            "lon": 11.55,
+                            "secili": True,
+                        },
+                        {
+                            "zaman": "11:30-13:00",
+                            "yer": "Marienplatz",
+                            "kategori": "Tarih",
+                            "lat": 48.1374,
+                            "lon": 11.5755,
+                            "secili": True,
+                        },
+                        {
+                            "zaman": "14:00-15:00",
+                            "yer": "Frauenkirche",
+                            "kategori": "Mimari",
+                            "lat": None,
+                            "lon": None,
+                            "secili": True,
+                        },
+                    ],
+                }
+            ],
+        }
+        calls = []
+
+        def fake_get_coordinates(place, city):
+            calls.append((place, city))
+            return 48.1300409, 11.582909, "ok"
+
+        with patch.object(
+            travel_app,
+            "_city_center_coordinates",
+            return_value=(48.137, 11.575),
+        ), patch.object(
+            travel_app,
+            "get_coordinates",
+            side_effect=fake_get_coordinates,
+        ):
+            corrected = travel_app.audit_activity_coordinates(plan, "München")
+
+        activities = plan["plan"][0]["aktiviteler"]
+        self.assertEqual(corrected, 2)
+        self.assertEqual(
+            calls,
+            [("Deutsches Museum", "München"), ("Frauenkirche", "München")],
+        )
+        self.assertAlmostEqual(activities[0]["lat"], 48.1300409)
+        self.assertAlmostEqual(activities[0]["lon"], 11.582909)
+        self.assertEqual(activities[1]["lat"], 48.1374)
+        self.assertEqual(activities[1]["lon"], 11.5755)
+        self.assertAlmostEqual(activities[2]["lat"], 48.1300409)
+
     def test_validate_plan_data_sanitizes_malformed_accommodation(self):
         bad_plan = json.loads(json.dumps(SAMPLE_PLAN))
         bad_plan["konaklama"] = {"yer": "Bad", "lat": "not-a-number", "lon": 12.0}
