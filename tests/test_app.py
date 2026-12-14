@@ -219,10 +219,10 @@ class TestAppUI(unittest.TestCase):
         at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=20)
         at.run()
         self.assertEqual(len(at.exception), 0)
-        self.assertEqual(at.session_state["language"], "tr")
-        self.assertEqual(at.title[0].value, i18n.TEXTS["tr"]["app_title"])
+        self.assertEqual(at.session_state["language"], "en")
+        self.assertEqual(at.title[0].value, i18n.TEXTS["en"]["app_title"])
 
-        for lang in ("en", "de", "it", "tr"):
+        for lang in ("tr", "de", "it", "en"):
             at.selectbox(key="language").select(lang).run()
             self.assertEqual(len(at.exception), 0)
             self.assertEqual(at.session_state["language"], lang)
@@ -236,11 +236,11 @@ class TestAppUI(unittest.TestCase):
         self.assertEqual(len(at.exception), 0)
 
         # Flip show_only_selected toggle to False and pick Esri Street Map
-        toggle_widget = next(t for t in at.toggle if t.label == i18n.TEXTS["tr"]["show_only_selected"])
+        toggle_widget = next(t for t in at.toggle if t.label == i18n.TEXTS["en"]["show_only_selected"])
         toggle_widget.set_value(False).run()
         self.assertFalse(at.session_state["show_only_selected_value"])
 
-        map_select = next(s for s in at.selectbox if s.label == i18n.TEXTS["tr"]["map_style_label"])
+        map_select = next(s for s in at.selectbox if s.label == i18n.TEXTS["en"]["map_style_label"])
         map_select.select("Esri Sokak Haritası").run()
         self.assertEqual(at.session_state["selected_map_style"], "Esri Sokak Haritası")
 
@@ -268,7 +268,7 @@ class TestAppUI(unittest.TestCase):
         self.assertEqual(len(at.exception), 0)
 
         at.checkbox(key="keep_1_1").uncheck()
-        apply_btn = next(b for b in at.button if b.label == i18n.TEXTS["tr"]["apply_selection"])
+        apply_btn = next(b for b in at.button if b.label == i18n.TEXTS["en"]["apply_selection"])
         apply_btn.click().run()
         self.assertEqual(len(at.exception), 0)
         self.assertFalse(at.session_state["plan_data"]["plan"][0]["aktiviteler"][1]["secili"])
@@ -333,15 +333,15 @@ class TestAppUI(unittest.TestCase):
         self.assertEqual(len(at.exception), 0)
 
         # Clicking optimize with empty input shows missing-input warning without crash
-        opt_btn = next(b for b in at.button if b.label == i18n.TEXTS["tr"]["accommodation_optimize_btn"])
+        opt_btn = next(b for b in at.button if b.label == i18n.TEXTS["en"]["accommodation_optimize_btn"])
         opt_btn.click().run()
         self.assertEqual(len(at.exception), 0)
-        self.assertTrue(any("konaklama" in w.value.lower() for w in at.warning))
+        self.assertTrue(any("accommodation" in w.value.lower() for w in at.warning))
 
         # Enter direct coordinates near "Near Hotel Stop" and optimize
-        acc_input = next(t for t in at.text_input if t.label == i18n.TEXTS["tr"]["accommodation_input_label"])
+        acc_input = next(t for t in at.text_input if t.label == i18n.TEXTS["en"]["accommodation_input_label"])
         acc_input.set_value("41.8986, 12.4768")
-        opt_btn = next(b for b in at.button if b.label == i18n.TEXTS["tr"]["accommodation_optimize_btn"])
+        opt_btn = next(b for b in at.button if b.label == i18n.TEXTS["en"]["accommodation_optimize_btn"])
         opt_btn.click().run()
         self.assertEqual(len(at.exception), 0)
         self.assertIn("konaklama", at.session_state["plan_data"])
@@ -354,7 +354,7 @@ class TestAppUI(unittest.TestCase):
         self.assertIn("Near Hotel Stop", (places[0], places[3]))
 
         # Clear accommodation
-        clear_btn = next(b for b in at.button if b.label == i18n.TEXTS["tr"]["accommodation_clear_btn"])
+        clear_btn = next(b for b in at.button if b.label == i18n.TEXTS["en"]["accommodation_clear_btn"])
         clear_btn.click().run()
         self.assertEqual(len(at.exception), 0)
         self.assertNotIn("konaklama", at.session_state["plan_data"])

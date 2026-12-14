@@ -608,15 +608,15 @@ TEXTS = {
 
 def get_language():
     try:
-        language = st.session_state.get("language", "tr")
+        language = st.session_state.get("language", "en")
     except Exception:
-        language = "tr"
-    return language if language in TEXTS else "tr"
+        language = "en"
+    return language if language in TEXTS else "en"
 
 
 def t_for(lang, key, /, **kwargs):
     if lang not in TEXTS:
-        lang = "tr"
+        lang = "en"
     text = TEXTS.get(lang, {}).get(key)
     if text is None:
         text = TEXTS["en"].get(key, TEXTS["tr"].get(key, key))

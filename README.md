@@ -1,74 +1,74 @@
-# Akıllı Gezi Planlayıcı
+# Smart Travel Planner
 
-Yapay zekâ destekli, kişiselleştirilmiş günlük seyahat planları üreten Streamlit uygulaması.
+An AI-powered Streamlit app that generates personalized day-by-day travel itineraries.
 
-[![Canlı Uygulama](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://triva-app.streamlit.app/)
+[![Live App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://triva-app.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.46.1-FF4B4B)
 
-**Canlı uygulama:** [triva-app.streamlit.app](https://triva-app.streamlit.app/)
+**Live app:** [triva-app.streamlit.app](https://triva-app.streamlit.app/)
 
 ---
 
-## Proje Nedir?
+## What Is This Project?
 
-Akıllı Gezi Planlayıcı; hedef şehir, süre, ilgi alanları, bütçe, tempo ve seyahat grubu bilgilerini kullanarak gün gün uygulanabilir bir gezi planı oluşturur. Planlar interaktif haritada görüntülenebilir, kullanıcı tarafından düzenlenebilir ve JSON, HTML veya KML olarak dışa aktarılabilir.
+Smart Travel Planner uses a destination, trip length, interests, budget, pace, and travel party to build a practical day-by-day itinerary. Plans can be viewed on an interactive map, edited by the user, and exported as JSON, HTML, or KML.
 
-Uygulama yalnızca bir metin planı üretmez; mekân koordinatlarını doğrular, opsiyonel konaklama noktasına göre günlük rotaları optimize eder ve seçilen mekânları harita ile dışa aktarımlara yansıtır.
+The app does more than generate text. It verifies place coordinates, optionally optimizes each day's route around an accommodation, and makes sure the map and exports include only the places the user plans to visit.
 
-## Öne Çıkan Özellikler
+## Highlights
 
-- **Çoklu dil desteği:** Türkçe, İngilizce, Almanca ve İtalyanca arayüz ve plan çıktısı.
-- **Kişiselleştirilmiş planlama:** 15 ilgi alanı, bütçe, tempo ve seyahat grubu seçenekleri.
-- **Çoklu LLM desteği:** Varsayılan Groq; alternatif olarak Google Gemini ve OpenAI uyumlu endpoint.
-- **Parçalı plan üretimi:** Uzun geziler otomatik parçalara bölünür, eksik günler tamamlanır.
-- **Koordinat doğrulama:** Şehir merkezinden uzak veya eksik koordinatlar Nominatim ile yeniden çözümlenir.
-- **Konaklama merkezli rota optimizasyonu:** Zaman dilimlerini koruyarak en kısa günlük rota sıralaması.
-- **İnteraktif harita:** Gün renkleri, numaralı işaretçiler, gün rotaları ve katman kontrolü.
-- **Harita stilleri:** CartoDB Voyager/Positron, OpenStreetMap, Esri Sokak/Uydu ve OpenTopoMap.
-- **Plan düzenleme:** Gidilecek mekânlar işaretlenir; harita ve dışa aktarımlar yalnızca seçilenleri kullanır.
-- **Dışa aktarma:** Geri yüklenebilir JSON, HTML harita ve Google My Maps uyumlu KML.
-- **Seçimlerin korunması:** JSON, tüm mekânları `secili` durumuyla saklar.
+- **Multilingual UI:** English by default, with Turkish, German, and Italian available from the language selector.
+- **Personalized planning:** 15 interest categories, budget, pace, and travel-party options.
+- **Multiple LLM providers:** Groq by default; Google Gemini and OpenAI-compatible endpoints are also supported.
+- **Chunked generation:** Long trips are generated in smaller day ranges, and missing days are completed automatically.
+- **Coordinate verification:** Missing coordinates or places far outside the city center are re-resolved with Nominatim.
+- **Accommodation-based route optimization:** Each day is reordered for the shortest route while preserving time-of-day roles.
+- **Interactive map:** Day colors, numbered markers, daily routes, and layer controls.
+- **Map styles:** CartoDB Voyager/Positron, OpenStreetMap, Esri Street/Satellite, and OpenTopoMap.
+- **Plan editing:** Mark the places you plan to visit; the map and exports use only the selected places.
+- **Export options:** Reloadable JSON, standalone HTML map, and Google My Maps-compatible KML.
+- **Selection persistence:** JSON keeps every place together with its `secili` (selected) state.
 
-## Nasıl Çalışır?
+## How It Works
 
-1. **Kullanıcı girdileri alınır:** Hedef şehir, süre, ilgi alanları, bütçe, tempo, seyahat grubu ve opsiyonel konaklama.
-2. **Prompt hazırlanır:** Seçilen dile ve kullanıcı profiline göre JSON çıktı isteyen yapılandırılmış prompt oluşturulur.
-3. **Plan üretilir:** LLM yanıtı günlere bölünerek istenir; eksik günler ayrıca tamamlanır.
-4. **Veri doğrulanır:** JSON şeması kontrol edilir, gün numaraları ve `secili` alanları normalize edilir.
-5. **Koordinatlar denetlenir:** AI’dan gelen koordinatlar şehir merkezine göre kontrol edilir; şüpheli veya eksik olanlar Nominatim ile düzeltilir.
-6. **Rota optimize edilir:** Konaklama verilmişse mesafe hesaplarıyla günlük sıralama iyileştirilir; öğle/akşam gibi zaman rolleri korunur.
-7. **Harita ve çıktılar üretilir:** Folium haritası, JSON, HTML ve KML dosyaları oluşturulur.
+1. **Collect user input:** Destination, duration, interests, budget, pace, travel party, and optional accommodation.
+2. **Build the prompt:** A structured prompt requests JSON output in the selected language and reflects the user's profile.
+3. **Generate the plan:** The LLM response is requested in day ranges; any missing days are generated separately.
+4. **Validate the data:** The JSON schema is checked, and day numbers and `secili` flags are normalized.
+5. **Audit coordinates:** AI-provided coordinates are checked against the city center; suspicious or missing values are corrected with Nominatim.
+6. **Optimize routes:** If accommodation is provided, daily stop order is improved using distance calculations while keeping lunch and evening roles intact.
+7. **Build outputs:** A Folium map plus JSON, HTML, and KML exports are generated.
 
-Plan verisi uygulama içinde Türkçe anahtar adlarıyla tutulur (`sehir`, `plan`, `aktiviteler`, `yer`, `lat`, `lon`, `secili` vb.). Bu sayede dil değişse bile dışa aktarılan JSON şeması bozulmaz.
+Plan data keeps Turkish canonical keys internally (`sehir`, `plan`, `aktiviteler`, `yer`, `lat`, `lon`, `secili`, etc.). This keeps the exported JSON schema stable when the UI language changes.
 
-## Teknoloji Yığını
+## Tech Stack
 
-| Katman | Teknoloji | Kullanım |
+| Layer | Technology | Purpose |
 | --- | --- | --- |
-| Arayüz | Streamlit 1.46.1 | Form, harita, düzenleme ve dışa aktarma ekranları |
-| Harita | Folium + streamlit-folium | İnteraktif rota ve mekân haritası |
-| Harita karoları | OpenStreetMap, CARTO, Esri, OpenTopoMap | Seçilebilir harita stilleri |
-| LLM | Groq, Google Gemini, OpenAI uyumlu API | Seyahat planı üretimi |
-| Geocoding | geopy + Nominatim | Mekân ve konaklama koordinatları |
-| Optimizasyon | Saf Python | Haversine mesafe, permütasyon, nearest-neighbor ve 2-opt |
-| Çoklu dil | `i18n.py` | TR / EN / DE / IT sözlükleri ve etiketler |
-| Veri | JSON | Sürümlü plan zarfı ve seçim durumları |
-| Dışa aktarma | JSON, HTML, KML | Yedekleme, paylaşım ve harita aktarımı |
-| Test | unittest + Streamlit AppTest | Birim ve arayüz testleri |
+| UI | Streamlit 1.46.1 | Forms, map, editing, and export screens |
+| Maps | Folium + streamlit-folium | Interactive route and place map |
+| Map tiles | OpenStreetMap, CARTO, Esri, OpenTopoMap | Selectable map styles |
+| LLM | Groq, Google Gemini, OpenAI-compatible API | Travel plan generation |
+| Geocoding | geopy + Nominatim | Place and accommodation coordinates |
+| Optimization | Pure Python | Haversine distance, permutations, nearest-neighbor, and 2-opt |
+| Internationalization | `i18n.py` | TR / EN / DE / IT dictionaries and labels |
+| Data | JSON | Versioned plan envelope and selection state |
+| Exports | JSON, HTML, KML | Backup, sharing, and map import |
+| Tests | unittest + Streamlit AppTest | Unit and UI tests |
 
-## Kullanım
+## Usage
 
-### Canlı Uygulama
+### Live App
 
-1. [triva-app.streamlit.app](https://triva-app.streamlit.app/) adresini açın.
-2. Sağ üstten dili seçin.
-3. Hedef şehir, süre, ilgi alanları, bütçe, tempo ve seyahat grubunu girin.
-4. İsterseniz konaklama adresi veya `enlem, boylam` ekleyin.
-5. **Planımı Oluştur** butonuna basın.
-6. Planı düzenleyin, haritada inceleyin ve JSON/HTML/KML olarak indirin.
+1. Open [triva-app.streamlit.app](https://triva-app.streamlit.app/).
+2. Choose a language from the top-right selector if needed.
+3. Enter your destination, trip length, interests, budget, pace, and travel party.
+4. Optionally add an accommodation address or `latitude, longitude`.
+5. Click **Create My Plan**.
+6. Edit the plan, inspect it on the map, and download it as JSON, HTML, or KML.
 
-### Lokal Kurulum
+### Local Setup
 
 ```bash
 git clone https://github.com/osnn96/Trivia-App.git
@@ -81,127 +81,128 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-`.env` dosyasına en az bir LLM sağlayıcısının API anahtarını ekleyin:
+Add at least one LLM provider key to `.env`:
 
 ```env
 LLM_PROVIDER=groq
 GROQ_API_KEY=your_groq_api_key
 ```
 
-Ardından uygulamayı başlatın:
+Then start the app:
 
 ```bash
 streamlit run app.py
 ```
 
-Varsayılan adres: [http://localhost:8501](http://localhost:8501)
+Default URL: [http://localhost:8501](http://localhost:8501)
 
-## Ortam Değişkenleri
+## Environment Variables
 
-En az bir LLM sağlayıcısı yapılandırılmalıdır. Varsayılan sağlayıcı Groq’tur.
+At least one LLM provider must be configured. Groq is the default.
 
-| Değişken | Zorunlu | Açıklama |
+| Variable | Required | Description |
 | --- | --- | --- |
-| `LLM_PROVIDER` | Hayır | `groq`, `gemini` veya `openai` (varsayılan: `groq`) |
-| `GROQ_API_KEY` | Groq için evet | Groq API anahtarı |
-| `GROQ_MODEL` | Hayır | Varsayılan: `openai/gpt-oss-120b` |
-| `GROQ_MAX_COMPLETION_TOKENS` | Hayır | Varsayılan: `16000` |
-| `GROQ_REASONING_EFFORT` | Hayır | Varsayılan: `low` |
-| `PLAN_DAYS_PER_REQUEST` | Hayır | Tek istekte üretilecek gün sayısı (varsayılan: `3`) |
-| `GEMINI_API_KEY` | Gemini için evet | Google Gemini API anahtarı |
-| `GEMINI_MODEL` | Hayır | Varsayılan: `gemini-2.0-flash` |
-| `GEMINI_MAX_OUTPUT_TOKENS` | Hayır | Varsayılan: `16000` |
-| `OPENAI_API_KEY` | OpenAI için evet | OpenAI veya uyumlu endpoint anahtarı |
-| `OPENAI_BASE_URL` | Hayır | Varsayılan: `https://api.openai.com/v1` |
-| `OPENAI_MODEL` | Hayır | Varsayılan: `gpt-4o-mini` |
-| `OPENAI_MAX_TOKENS` | Hayır | Varsayılan: `16000` |
-| `CARTO_API_KEY` | Hayır | Yalnızca CARTO harita stilleri için |
+| `LLM_PROVIDER` | No | `groq`, `gemini`, or `openai` (default: `groq`) |
+| `GROQ_API_KEY` | Yes for Groq | Groq API key |
+| `GROQ_MODEL` | No | Default: `openai/gpt-oss-120b` |
+| `GROQ_MAX_COMPLETION_TOKENS` | No | Default: `16000` |
+| `GROQ_REASONING_EFFORT` | No | Default: `low` |
+| `PLAN_DAYS_PER_REQUEST` | No | Days generated per request (default: `3`) |
+| `GEMINI_API_KEY` | Yes for Gemini | Google Gemini API key |
+| `GEMINI_MODEL` | No | Default: `gemini-2.0-flash` |
+| `GEMINI_MAX_OUTPUT_TOKENS` | No | Default: `16000` |
+| `OPENAI_API_KEY` | Yes for OpenAI | OpenAI or compatible endpoint key |
+| `OPENAI_BASE_URL` | No | Default: `https://api.openai.com/v1` |
+| `OPENAI_MODEL` | No | Default: `gpt-4o-mini` |
+| `OPENAI_MAX_TOKENS` | No | Default: `16000` |
+| `CARTO_API_KEY` | No | Only needed for CARTO map styles |
 
-`.env` ve `.streamlit/secrets.toml` dosyaları Git’e eklenmez. Streamlit Cloud’da aynı değerler **Secrets** alanına TOML olarak girilebilir.
+`.env` and `.streamlit/secrets.toml` are not committed. On Streamlit Cloud, enter the same values as TOML in the **Secrets** section.
 
 ## Deployment
 
-### Streamlit Community Cloud (önerilen)
+### Streamlit Community Cloud (recommended)
 
-1. Repoyu GitHub’a gönderin.
-2. [share.streamlit.io](https://share.streamlit.io) üzerinden **New app** seçin.
-3. Repo: `osnn96/Trivia-App`, branch: `main`, main file: `app.py`.
-4. **Advanced settings → Python version** alanından **3.11** seçin.
-5. **Advanced settings → Secrets** alanına API anahtarlarını ekleyin.
-6. **Deploy** butonuna basın.
+1. Push the repository to GitHub.
+2. Open [share.streamlit.io](https://share.streamlit.io) and choose **New app**.
+3. Repository: `osnn96/Trivia-App`, branch: `main`, main file: `app.py`.
+4. In **Advanced settings → Python version**, select **3.11**.
+5. Add API keys in **Advanced settings → Secrets**.
+6. Click **Deploy**.
 
-Örnek `secrets.toml`:
+Example `secrets.toml`:
 
 ```toml
 LLM_PROVIDER = "groq"
-GROQ_API_KEY = "BURAYA_GROQ_ANAHTARI"
+GROQ_API_KEY = "YOUR_GROQ_API_KEY"
 GROQ_MODEL = "openai/gpt-oss-120b"
 GROQ_MAX_COMPLETION_TOKENS = "16000"
 GROQ_REASONING_EFFORT = "low"
 PLAN_DAYS_PER_REQUEST = "3"
-CARTO_API_KEY = "BURAYA_CARTO_ANAHTARI"
+CARTO_API_KEY = "YOUR_CARTO_API_KEY"
 ```
 
-> **Python sürümü:** Streamlit Cloud varsayılan olarak daha yeni bir Python sürümü
-> kullanabilir. Python 3.14 gibi sürümlerde `numpy`, `grpcio` ve `MarkupSafe` için
-> hazır wheel bulunmadığından kurulum başarısız olabilir. Streamlit Cloud
-> `runtime.txt` dosyasını dikkate almaz; Python sürümünü mutlaka Advanced
-> settings’ten seçin. Sürüm deploy sonrası değiştirilemediği için gerekirse
-> uygulamayı silip **3.11** ile yeniden deploy edin.
+> **Python version:** Streamlit Cloud may default to a newer Python release. On
+> versions such as Python 3.14, prebuilt wheels for `numpy`, `grpcio`, and
+> `MarkupSafe` may be unavailable, causing installation to fail. Streamlit Cloud
+> does not honor `runtime.txt`; select the Python version in Advanced settings.
+> Because the version cannot be changed after deployment, you may need to delete
+> the app and redeploy it with **3.11**.
 
 ### Render / Railway
 
-Repo içinde `Procfile` hazırdır:
+The repository includes a `Procfile`:
 
 ```text
 web: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
 ```
 
-- **Render:** New Web Service → repoyu bağla → Build Command: `pip install -r requirements.txt` → Start Command: `Procfile` komutu → ortam değişkenlerini ekle.
-- **Railway:** Repoyu bağla; `Procfile` otomatik algılanır. Ortam değişkenlerini ekleyip deploy et.
+- **Render:** New Web Service → connect the repo → Build Command: `pip install -r requirements.txt` → Start Command: the `Procfile` command → add environment variables.
+- **Railway:** Connect the repo; the `Procfile` is detected automatically. Add environment variables and deploy.
 
-Her iki platformda da Python **3.11** seçilmelidir.
+Select Python **3.11** on both platforms.
 
-> **Vercel:** Streamlit’in uzun ömürlü Python sunucusu ve WebSocket bağlantısı
-> gerektirmesi nedeniyle Vercel serverless modeli uygun değildir.
+> **Vercel:** Not suitable. Streamlit requires a long-running Python server and
+> WebSocket connections, which do not fit Vercel's serverless model.
 
-## Testler
+## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Test kapsamı:
+Test coverage includes:
 
-- Çoklu dil anahtar tutarlılığı ve placeholder kontrolü
-- JSON doğrulama ve içe/dışa aktarma
-- Koordinat denetimi ve Nominatim yedeği
-- Rota optimizasyonu ve zaman rolü koruma
-- Streamlit AppTest ile dil değiştirme, plan düzenleme ve konaklama akışı
+- Translation key parity and placeholder consistency
+- JSON validation and import/export
+- Coordinate auditing and Nominatim fallback
+- Route optimization and time-role preservation
+- Streamlit AppTest flows for language switching, plan editing, and accommodation
 
-## Proje Yapısı
+## Project Structure
 
 ```text
 .
-├── app.py               # Streamlit uygulaması, LLM akışı, harita ve export/import
-├── i18n.py              # TR / EN / DE / IT sözlükleri ve çeviri yardımcıları
-├── optimizer.py         # Konaklama merkezli rota optimizasyonu
+├── app.py               # Streamlit app, LLM flow, map, and export/import
+├── i18n.py              # TR / EN / DE / IT dictionaries and translation helpers
+├── optimizer.py         # Accommodation-based route optimizer
 ├── tests/
-│   └── test_app.py      # Birim ve Streamlit AppTest testleri
-├── requirements.txt     # Python bağımlılıkları
-├── Procfile             # Render/Railway başlatma komutu
-├── .env.example         # Ortam değişkenleri şablonu
+│   └── test_app.py      # Unit and Streamlit AppTest tests
+├── requirements.txt     # Python dependencies
+├── Procfile             # Render/Railway start command
+├── .env.example         # Environment variable template
 └── README.md
 ```
 
-## Notlar ve Sınırlamalar
+## Notes and Limitations
 
-- Nominatim, mekânlar için temsilî bir nokta döndürür; Google Maps’teki kapı/GPS
-  hassasiyeti garanti edilmez. Şehir merkezinden uzak veya eksik koordinatlar
-  uygulama tarafından otomatik olarak doğrulanır.
-- LLM çıktıları her zaman doğru olmayabilir; müze kapalı günleri, açılış saatleri
-  ve fiyatlar ziyaret öncesinde kontrol edilmelidir.
-- HTML harita dışa aktarımı, tarayıcıdan `file://` ile açıldığında
-  OpenStreetMap/CARTO karoları engellenebildiği için Esri Sokak Haritası kullanır.
-- KML dosyası Google My Maps’e aktarılabilir.
-- JSON dosyası sürümlü bir zarfla planı, kullanıcı girdilerini ve seçim durumlarını saklar.
+- Nominatim returns a representative point for a place; it does not guarantee
+  Google Maps-level entrance or GPS precision. Places far outside the city center
+  or with missing coordinates are automatically re-checked by the app.
+- LLM output is not always perfect. Verify museum closure days, opening hours,
+  and prices before visiting.
+- Exported HTML maps use Esri Street Map because OpenStreetMap/CARTO tiles may be
+  blocked when the file is opened via `file://`.
+- KML files can be imported into Google My Maps.
+- JSON exports use a versioned envelope and preserve the plan, user inputs, and
+  selection states.

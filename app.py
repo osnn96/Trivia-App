@@ -974,7 +974,7 @@ def main():
     st.set_page_config(page_title="Smart Travel Planner", page_icon="🌍")
 
     if "language" not in st.session_state:
-        st.session_state.language = "tr"
+        st.session_state.language = "en"
 
     _, language_column = st.columns([4.5, 1])
     with language_column:
